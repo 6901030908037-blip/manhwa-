@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แสงตะวันข้างคิน (Kin &amp; Tawan) — ตอนที่ 1: ร่มคันเดียวหลังฝนตก</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt, Sarabun, Mitr, Chakra Petch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+            cute: ['Mitr', 'sans-serif'],
+            sfx: ['Chakra Petch', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS: LIGHT PAPER SUNSET vs MIDNIGHT RAIN DARK MODE
+       ============================================================ */
+    :root {
+      --bg-page: #F8F3EC;
+      --bg-surface: #FFFDF9;
+      --bg-surface-2: #F1E9DD;
+      --ink: #1C2331;
+      --ink-muted: #5A6478;
+      --border-strong: #1C2331;
+      --border-soft: rgba(28, 35, 49, 0.14);
+      --hud-bg: rgba(255, 253, 249, 0.86);
+      --shadow-comic: 8px 8px 0px rgba(28, 35, 49, 0.9);
+      --shadow-card: 0 18px 42px -12px rgba(28, 35, 49, 0.18);
+      --kin-accent: #274472;
+      --tawan-accent: #E07A2B;
+      --dot-ink: rgba(28, 35, 49, 0.055);
+      --shimmer-a: #EDE4D8;
+      --shimmer-b: #FFF9F0;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0B101B;
+      --bg-surface: #131B2C;
+      --bg-surface-2: #1A253B;
+      --ink: #EEF2F9;
+      --ink-muted: #9BAAC4;
+      --border-strong: #D9E2F2;
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --hud-bg: rgba(11, 16, 27, 0.86);
+      --shadow-comic: 7px 7px 0px rgba(224, 122, 43, 0.36), 0 0 28px rgba(39, 68, 114, 0.32);
+      --shadow-card: 0 22px 48px -12px rgba(0, 0, 0, 0.6);
+      --dot-ink: rgba(255, 255, 255, 0.045);
+      --shimmer-a: #182236;
+      --shimmer-b: #24324E;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Sarabun', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(var(--dot-ink) 1.3px, transparent 1.3px),
+        radial-gradient(circle at 12% 8%, rgba(224, 122, 43, 0.11), transparent 34%),
+        radial-gradient(circle at 88% 22%, rgba(39, 68, 114, 0.13), transparent 36%);
+      background-size: 20px 20px, 100% 100%, 100% 100%;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* ============================================================
+       MANGA STORYBOARD SHIMMER PLACEHOLDER
+       ============================================================ */
+    .storyboard-shimmer {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          var(--shimmer-a),
+          var(--shimmer-a) 12px,
+          var(--shimmer-b) 12px,
+          var(--shimmer-b) 24px
+        );
+      background-size: 200% 200%;
+      animation: shimmerMove 3.2s linear infinite;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    /* ============================================================
+       POP-UP WEBTOON PANEL & BREAKOUT SYSTEM
+       ============================================================ */
+    .webtoon-stage {
+      position: relative;
+      overflow: visible;
+    }
+
+    .webtoon-panel {
+      position: relative;
+      border: 3.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-comic);
+      overflow: visible; /* Essential for pop-out SFX & speech bubbles */
+      transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.25s ease;
+    }
+
+    .panel-media-clip {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: calc(1.25rem - 3px);
+      background: var(--bg-surface-2);
+    }
+
+    .panel-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+      will-change: transform;
+    }
+    .panel-media-clip:hover .panel-img {
+      transform: scale(1.03);
+    }
+
+    /* Aspect ratios */
+    .ar-3-4 { aspect-ratio: 3 / 4; }
+    .ar-4-3 { aspect-ratio: 4 / 3; }
+    .ar-1-1 { aspect-ratio: 1 / 1; }
+    .ar-16-9 { aspect-ratio: 16 / 9; }
+
+    /* Spring Pop-up Reveal */
+    .pop-el {
+      opacity: 0;
+      transform: translateY(28px) scale(0.84);
+      transition:
+        opacity 0.52s ease,
+        transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, opacity;
+    }
+    .pop-el.from-left { transform: translateX(-42px) scale(0.88) rotate(-2deg); }
+    .pop-el.from-right { transform: translateX(42px) scale(0.88) rotate(2deg); }
+    .pop-el.from-zoom { transform: scale(0.55) rotate(-4deg); }
+    .pop-el.from-top { transform: translateY(-34px) scale(0.9); }
+
+    .webtoon-stage.is-visible .pop-el {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    .d-1 { transition-delay: 0.08s; }
+    .d-2 { transition-delay: 0.22s; }
+    .d-3 { transition-delay: 0.38s; }
+    .d-4 { transition-delay: 0.54s; }
+
+    /* Drag & Drop highlight */
+    .drag-over .panel-media-clip {
+      outline: 4px dashed #E07A2B;
+      outline-offset: -6px;
+      filter: brightness(0.95);
+    }
+
+    /* ============================================================
+       THAI COMIC SFX TYPOGRAPHY
+       ============================================================ */
+    .sfx-word {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      user-select: none;
+      -webkit-text-stroke: 3px #1C2331;
+      paint-order: stroke fill;
+      filter: drop-shadow(5px 5px 0px rgba(28, 35, 49, 0.92));
+    }
+    .sfx-rain { color: #9ED4FF; }
+    .sfx-white { color: #FFFFFF; }
+    .sfx-amber { color: #FFC163; }
+    .sfx-rose { color: #FF8FAF; }
+    .sfx-gold { color: #FFE566; }
+
+    @keyframes sfxVibrate {
+      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+      25% { transform: translate(-2px, 1.5px) rotate(-7deg); }
+      50% { transform: translate(2px, -1.5px) rotate(-5deg); }
+      75% { transform: translate(-1px, -2px) rotate(-6.5deg); }
+    }
+    @keyframes sfxPulseHeart {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      14% { transform: scale(1.22) rotate(-1deg); }
+      28% { transform: scale(1.04) rotate(-4deg); }
+      42% { transform: scale(1.16) rotate(-2deg); }
+      70% { transform: scale(1) rotate(-3deg); }
+    }
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes stickerFly {
+      0% { transform: translateY(0) scale(0.5) rotate(-10deg); opacity: 0; }
+      16% { opacity: 1; transform: translateY(-22vh) scale(1.28) rotate(8deg); }
+      100% { transform: translateY(-86vh) scale(0.9) rotate(-14deg); opacity: 0; }
+    }
+    @keyframes speedHalo {
+      0% { transform: scale(0.88) rotate(0deg); opacity: 0.45; }
+      50% { transform: scale(1.04) rotate(8deg); opacity: 0.72; }
+      100% { transform: scale(0.88) rotate(0deg); opacity: 0.45; }
+    }
+
+    .anim-vibrate { animation: sfxVibrate 0.46s infinite ease-in-out; }
+    .anim-heartbeat { animation: sfxPulseHeart 1.3s infinite ease-in-out; }
+    .anim-float { animation: floatIdle 3.2s infinite ease-in-out; }
+
+    /* ============================================================
+       SPEECH BUBBLES & INNER THOUGHT BADGES
+       ============================================================ */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      color: #1C2331;
+      border: 3px solid #1C2331;
+      border-radius: 24px;
+      padding: 11px 16px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 500;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      box-shadow: 5px 5px 0 rgba(28, 35, 49, 0.9);
+    }
+    .speech-bubble.tawan-tone { background: #FFF8F0; }
+    .speech-bubble.kin-tone { background: #F4F8FD; }
+
+    .tail-bl::after, .tail-br::after, .tail-tl::after, .tail-tr::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: inherit;
+      transform: rotate(45deg);
+    }
+    .tail-bl::after { bottom: -9px; left: 22px; border-right: 3px solid #1C2331; border-bottom: 3px solid #1C2331; }
+    .tail-br::after { bottom: -9px; right: 24px; border-right: 3px solid #1C2331; border-bottom: 3px solid #1C2331; }
+    .tail-tl::after { top: -9px; left: 22px; border-left: 3px solid #1C2331; border-top: 3px solid #1C2331; }
+    .tail-tr::after { top: -9px; right: 24px; border-left: 3px solid #1C2331; border-top: 3px solid #1C2331; }
+
+    .thought-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      color: #1C2331;
+      border: 2.5px dashed #274472;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: 'Mitr', sans-serif;
+      font-size: 0.78rem;
+      box-shadow: 0 8px 18px rgba(39, 68, 114, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+    }
+    .thought-pill:hover {
+      transform: scale(1.08) translateY(-2px);
+      background: #EEF4FC;
+    }
+    .thought-pill.tawan {
+      border-color: #E07A2B;
+      box-shadow: 0 8px 18px rgba(224, 122, 43, 0.22);
+    }
+    .thought-pill.tawan:hover { background: #FFF5EA; }
+
+    /* ============================================================
+       HUD & CONTROLS
+       ============================================================ */
+    .hud-glass {
+      background: var(--hud-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 2.5px solid var(--border-strong);
+    }
+
+    .char-card {
+      background: var(--bg-surface);
+      border: 3px solid var(--border-strong);
+      box-shadow: var(--shadow-comic);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- LIVE HTML5 CANVAS ATMOSPHERIC OVERLAY (Rain -> Golden Sunbeams/Bokeh) -->
+  <canvas id="atmosphereCanvas" class="fixed inset-0 pointer-events-none z-30"></canvas>
+
+  <!-- PARTICLE LAYER FOR REACTION STICKERS -->
+  <div id="stickerLayer" class="fixed inset-0 pointer-events-none z-[85] overflow-hidden"></div>
+
+  <!-- ============================================================
+       STICKY GLASSMORPHIC READER HUD
+       ============================================================ -->
+  <header class="hud-glass fixed top-0 inset-x-0 z-50">
+    <!-- Progress Strip -->
+    <div class="h-1.5 w-full bg-black/10">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-[#274472] via-[#E07A2B] to-[#FFD27D] transition-all duration-100" style="width: 0%;"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Title & Live Generation Queue Status -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2 py-0.5 rounded-lg bg-[#1C2331] text-[#FFE0A8] font-display font-bold text-[11px] flex-shrink-0">EP.1</span>
+        <div class="min-w-0 leading-tight">
+          <div class="font-display font-bold text-xs sm:text-sm truncate">แสงตะวันข้างคิน</div>
+          <div id="queueStatus" class="font-cute text-[11px] text-[var(--ink-muted)] truncate">เตรียมสตูดิโอวาดภาพ AI...</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+        <!-- Art Style Selector -->
+        <select id="styleSelect" onchange="changeArtStyle(this.value)" aria-label="เลือกสไตล์ภาพ"
+                class="px-2 py-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink)] font-display text-[11px] sm:text-xs font-semibold cursor-pointer focus:outline-none">
+          <option value="manhwa">🇰🇷 มังฮวาเกาหลี</option>
+          <option value="anime">🇯🇵 อนิเมะมูฟวี่</option>
+          <option value="watercolor">🎨 สีน้ำพาสเทล</option>
+          <option value="manga">🖤 มังงะขาวดำ</option>
+        </select>
+
+        <!-- Auto-scroll Play/Pause -->
+        <button id="autoBtn" onclick="toggleAutoScroll()" class="px-2.5 py-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] font-display text-[11px] sm:text-xs font-semibold hover:scale-105 transition cursor-pointer flex items-center gap-1">
+          <span id="autoIcon">▶</span><span class="hidden sm:inline">เลื่อน</span>
+        </button>
+        <input id="speedSlider" type="range" min="0.5" max="3.5" step="0.5" value="1.2" title="ความเร็วเลื่อนอัตโนมัติ"
+               class="hidden w-16 accent-[#E07A2B] cursor-pointer" />
+
+        <!-- Sound Toggle -->
+        <button id="soundBtn" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] font-display text-[11px] sm:text-xs font-semibold hover:scale-105 transition cursor-pointer" title="เปิด/ปิดเสียงฝนและเอฟเฟกต์">
+          <span id="soundIcon">🔇</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] font-display text-[11px] sm:text-xs font-semibold hover:scale-105 transition cursor-pointer" title="สลับโหมดกลางวัน / กลางคืน">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <!-- Regenerate All -->
+        <button onclick="regenerateAllPanels()" class="px-2.5 py-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[#E07A2B] text-white font-display text-[11px] sm:text-xs font-bold hover:bg-[#C96B22] hover:scale-105 transition cursor-pointer" title="วาดภาพใหม่ทุกช่อง">
+          ↺ <span class="hidden md:inline">วาดใหม่ทั้งหมด</span>
+        </button>
+
+        <!-- Cache Manager -->
+        <button onclick="openCacheModal()" class="px-2.5 py-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface-2)] font-display text-[11px] sm:text-xs font-semibold hover:scale-105 transition cursor-pointer" title="จัดการภาพและแคช">
+          🗂️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hidden shared file input for quick uploads -->
+  <input id="globalFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleGlobalUpload(event)" />
+
+  <!-- ============================================================
+       MAIN CONTENT COLUMN (MAX-W-[780PX])
+       ============================================================ -->
+  <main class="relative z-10 max-w-[780px] mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-36 space-y-20 sm:space-y-24">
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] font-cute text-xs font-medium shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-[#E07A2B] animate-pulse"></span>
+        AI Motion Webtoon • Pop-Up Manga Reader
+      </div>
+      <h1 class="font-display font-bold text-3xl sm:text-5xl tracking-tight leading-tight">
+        แสงตะวัน<span class="text-[#274472] dark:text-[#7DA5E8]">ข้างคิน</span>
+      </h1>
+      <p class="font-cute text-sm sm:text-base text-[var(--ink-muted)]">
+        ตอนที่ 1: ร่มคันเดียวหลังฝนตก — ระบบวาดภาพสไตล์มังฮวาเกาหลีอัตโนมัติ (แตะหรืออัปโหลดรูปเองได้ทุกช่อง)
+      </p>
+    </section>
+
+    <!-- ==================== CHARACTER PORTRAIT HERO CARDS ==================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <!-- Kin Card -->
+      <article id="card-kin" class="char-card rounded-[1.5rem] p-3.5 space-y-3" data-tilt="true"
+               ondragover="onDragOver(event, 'card-kin')" ondragleave="onDragLeave(event, 'card-kin')" ondrop="onDropFile(event, 'kin', 'card-kin')">
+        <div class="panel-media-clip ar-3-4 rounded-2xl border-2 border-[var(--border-strong)]" id="slot-box-kin">
+          <!-- Populated dynamically by JS -->
+        </div>
+        <div class="space-y-1.5 px-1">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-xl">คิน (Kin)</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#274472] text-white font-display text-[11px] font-bold">พระเอก</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-cute text-[11px]">
+            <span class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface-2)]">สูง 184 ซม.</span>
+            <span class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface-2)]">INTJ</span>
+            <span class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface-2)]">นิ่งขรึม • ใจดีเฉพาะตะวัน</span>
+          </div>
+          <p class="font-cute text-xs text-[var(--ink-muted)] italic pt-1">“ยืนตากฝนแบบนั้น เดี๋ยวพรุ่งนี้ก็ป่วยหรอก”</p>
+        </div>
+      </article>
+
+      <!-- Tawan Card -->
+      <article id="card-tawan" class="char-card rounded-[1.5rem] p-3.5 space-y-3" data-tilt="true"
+               ondragover="onDragOver(event, 'card-tawan')" ondragleave="onDragLeave(event, 'card-tawan')" ondrop="onDropFile(event, 'tawan', 'card-tawan')">
+        <div class="panel-media-clip ar-3-4 rounded-2xl border-2 border-[var(--border-strong)]" id="slot-box-tawan">
+          <!-- Populated dynamically by JS -->
+        </div>
+        <div class="space-y-1.5 px-1">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-xl">ตะวัน (Tawan)</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#E07A2B] text-white font-display text-[11px] font-bold">นายเอก</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-cute text-[11px]">
+            <span class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface-2)]">สูง 175 ซม.</span>
+            <span class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface-2)]">ENFP</span>
+            <span class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface-2)]">สดใส • ยิ้มอบอุ่นเหมือนแดด</span>
+          </div>
+          <p class="font-cute text-xs text-[var(--ink-muted)] italic pt-1">“แปลกดีเนอะ พอเดินกับคิน กลับไม่หนาวเลย”</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Episode Divider -->
+    <div class="flex items-center gap-4">
+      <div class="h-[2px] flex-1 bg-[var(--border-soft)]"></div>
+      <span class="font-display font-bold text-xs tracking-[0.2em] text-[var(--ink-muted)] uppercase">เริ่มตอนที่ 1 • เลื่อนลงช้าๆ</span>
+      <div class="h-[2px] flex-1 bg-[var(--border-soft)]"></div>
+    </div>
+
+    <!-- ==================== 8-PANEL POP-UP WEBTOON STREAM ==================== -->
+    <div id="panelsContainer" class="space-y-24 sm:space-y-28">
+      <!-- Panels 1..8 rendered cleanly by JS -->
+    </div>
+
+    <!-- ==================== END CARD & TEASER ==================== -->
+    <section class="webtoon-stage" data-sfx="sparkle">
+      <div class="webtoon-panel rounded-[2rem] p-6 sm:p-9 space-y-7">
+        <div class="text-center space-y-2 pop-el d-1">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-[#FFE2A8] text-[#1C2331] border-2 border-[#1C2331] font-display text-xs font-bold">END OF EPISODE 1</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl">จบตอนที่ 1: ร่มคันเดียวหลังฝนตก</h2>
+          <p class="font-cute text-sm text-[var(--ink-muted)]">ขอบคุณที่ร่วมเดินใต้ร่มคันเดียวกันกับคินและตะวัน</p>
+        </div>
+
+        <!-- Teaser Episode 2 -->
+        <div class="pop-el d-2 rounded-2xl border-2 border-dashed border-[#274472] bg-[#EEF4FC] text-[#1C2331] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="font-display text-xs font-bold text-[#274472]">NEXT EPISODE • เร็วๆ นี้</div>
+            <div class="font-display font-bold text-lg sm:text-xl">ตอนที่ 2: โกโก้ร้อนแก้วเดิมกับเสื้อคลุมที่ลืมไว้ ☕</div>
+            <p class="font-cute text-xs sm:text-sm text-[#4B5870]">“เสียงฝนซาลงแล้ว แต่กลิ่นฝนบนเสื้อคลุมของคินยังอบอวลอยู่ข้างๆ ตัวตะวัน...”</p>
+          </div>
+          <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="px-4 py-2 rounded-xl bg-[#1C2331] text-[#FFE2A8] font-display font-bold text-xs sm:text-sm hover:scale-105 transition cursor-pointer flex-shrink-0">
+            ↑ กลับขึ้นด้านบน
+          </button>
+        </div>
+
+        <!-- Reader Comments -->
+        <div class="pop-el d-3 space-y-4 pt-3 border-t border-[var(--border-soft)]">
+          <h3 class="font-display font-bold text-lg">กล่องคอมเมนต์นักอ่าน (<span id="commentCount">0</span>)</h3>
+          <form onsubmit="submitComment(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="commentName" type="text" maxlength="24" placeholder="ชื่อเล่นของคุณ"
+                   class="sm:w-44 px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-page)] text-sm font-display focus:outline-none focus:ring-2 focus:ring-[#E07A2B]" />
+            <input id="commentMsg" type="text" required maxlength="200" placeholder="ฝากความรู้สึกหลังอ่านตอนนี้..."
+                   class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-page)] text-sm font-body focus:outline-none focus:ring-2 focus:ring-[#E07A2B]" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl border-2 border-[var(--border-strong)] bg-[#E07A2B] text-white font-display font-bold text-sm hover:bg-[#C96B22] cursor-pointer">
+              ส่งข้อความ
+            </button>
+          </form>
+          <div id="commentList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       BOTTOM FLOATING QUICK REACTION BAR
+       ============================================================ -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]">
+    <div class="flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-full border-2 border-[var(--border-strong)] bg-[var(--hud-bg)] backdrop-blur-md shadow-xl overflow-x-auto">
+      <button onclick="shootReaction('shy', '❤️')" class="px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-cute text-xs sm:text-sm whitespace-nowrap transition active:scale-90 cursor-pointer">❤️ เขิน <span id="rc-shy" class="font-bold text-[#E04F6D]">0</span></button>
+      <button onclick="shootReaction('soft', '☔')" class="px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-cute text-xs sm:text-sm whitespace-nowrap transition active:scale-90 cursor-pointer">☔ ละมุน <span id="rc-soft" class="font-bold text-[#274472] dark:text-[#7DA5E8]">0</span></button>
+      <button onclick="shootReaction('cute', '☀️')" class="px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-cute text-xs sm:text-sm whitespace-nowrap transition active:scale-90 cursor-pointer">☀️ น่ารัก <span id="rc-cute" class="font-bold text-[#E07A2B]">0</span></button>
+      <button onclick="shootReaction('scream', '✨')" class="px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-cute text-xs sm:text-sm whitespace-nowrap transition active:scale-90 cursor-pointer">✨ กรี๊ด <span id="rc-scream" class="font-bold text-[#D97706]">0</span></button>
+      <button onclick="shootReaction('fin', '😭')" class="px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-cute text-xs sm:text-sm whitespace-nowrap transition active:scale-90 cursor-pointer">😭 ฟิน <span id="rc-fin" class="font-bold text-[#9333EA]">0</span></button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: SECRET INNER THOUGHT POP-UP + LIGHTBOX
+       ============================================================ -->
+  <div id="thoughtModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm" onclick="closeModal('thoughtModal')">
+    <div class="w-full max-w-md rounded-3xl border-[3px] border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img id="tmAvatar" src="" alt="" class="w-12 h-12 rounded-2xl object-cover border-2 border-[var(--border-strong)] bg-[var(--bg-surface-2)]" />
+          <div>
+            <div id="tmSpeaker" class="font-display font-bold text-base">คิน</div>
+            <div class="font-cute text-xs text-[var(--ink-muted)]">ความในใจลับที่ไม่ได้พูดออกมา</div>
+          </div>
+        </div>
+        <button onclick="closeModal('thoughtModal')" class="w-8 h-8 rounded-full border-2 border-[var(--border-strong)] flex items-center justify-center font-bold hover:bg-black/10 cursor-pointer">✕</button>
+      </div>
+      <div class="rounded-2xl bg-[var(--bg-surface-2)] p-4 font-cute text-sm sm:text-base leading-relaxed italic" id="tmText"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: FULLSCREEN IMAGE LIGHTBOX
+       ============================================================ -->
+  <div id="lightboxModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md" onclick="closeModal('lightboxModal')">
+    <button onclick="closeModal('lightboxModal')" class="fixed top-5 right-5 w-10 h-10 rounded-full bg-white text-[#1C2331] font-bold shadow-lg cursor-pointer">✕</button>
+    <div class="max-w-3xl max-h-[88vh] flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+      <img id="lbImg" src="" alt="" class="max-h-[78vh] w-auto rounded-2xl border-2 border-white/30 shadow-2xl object-contain" />
+      <div id="lbCaption" class="font-cute text-sm text-white/90 text-center"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: EDITABLE PROMPT & REGENERATE
+       ============================================================ -->
+  <div id="promptModal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm" onclick="closeModal('promptModal')">
+    <div class="w-full max-w-lg rounded-3xl border-[3px] border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 id="pmTitle" class="font-display font-bold text-lg">ปรับคำสั่งวาดภาพ (Prompt)</h3>
+        <button onclick="closeModal('promptModal')" class="w-8 h-8 rounded-full border-2 border-[var(--border-strong)] flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <textarea id="pmTextarea" rows="5" class="w-full rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-xs sm:text-sm font-body focus:outline-none focus:ring-2 focus:ring-[#E07A2B]"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('promptModal')" class="px-4 py-2 rounded-xl border-2 border-[var(--border-strong)] font-display text-xs font-semibold cursor-pointer">ยกเลิก</button>
+        <button onclick="confirmRegeneratePrompt()" class="px-4 py-2 rounded-xl border-2 border-[var(--border-strong)] bg-[#E07A2B] text-white font-display text-xs font-bold cursor-pointer">🎨 วาดภาพใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: CACHE & IMAGE MANAGER
+       ============================================================ -->
+  <div id="cacheModal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm" onclick="closeModal('cacheModal')">
+    <div class="w-full max-w-md rounded-3xl border-[3px] border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">จัดการภาพและแคช (IndexedDB)</h3>
+        <button onclick="closeModal('cacheModal')" class="w-8 h-8 rounded-full border-2 border-[var(--border-strong)] flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="font-cute text-xs sm:text-sm text-[var(--ink-muted)]">ภาพที่ AI วาดหรือที่คุณอัปโหลดเองจะถูกเก็บไว้ในเครื่องอัตโนมัติ เพื่อให้เปิดอ่านรอบถัดไปได้คมชัดทันทีโดยไม่ต้องรอวาดใหม่</p>
+      <div id="cacheStats" class="rounded-2xl bg-[var(--bg-surface-2)] p-3.5 font-display text-sm font-semibold">กำลังคำนวณ...</div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button onclick="clearCurrentStyleCache()" class="px-4 py-2 rounded-xl border-2 border-[var(--border-strong)] bg-[#FFF0F0] text-[#B91C1C] font-display text-xs font-bold cursor-pointer">ล้างแคชสไตล์นี้</button>
+        <button onclick="clearAllCache()" class="px-4 py-2 rounded-xl border-2 border-[var(--border-strong)] bg-[#1C2331] text-white font-display text-xs font-bold cursor-pointer">ล้างทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION ENGINE (GEMINI IMAGE GEN + INDEXEDDB + FX)
+       ============================================================ -->
+  <script>
+    // ---------- 1. API KEY & CHARACTER CONSISTENCY LOCKS ----------
+    const apiKey = ""; // Canvas environment injects API key automatically
+
+    const KIN_DESC = "20-year-old tall strikingly handsome Korean BL manhwa male lead, sharp jawline, messy raven-black hair slightly damp from rain, piercing dark obsidian eyes with a soft gentle gaze, broad shoulders, wearing a crisp white collared shirt with loosened navy tie and dark open blazer, cool protective aura";
+    const TAWAN_DESC = "20-year-old charming warm Korean BL manhwa male lead, slightly shorter and slimmer, soft fluffy chestnut-brown hair, bright expressive warm amber-honey eyes, earnest expression with subtle light blush, wearing a cozy cream knit cardigan over a white collared shirt, sunny friendly aura";
+    const CLEAN_SUFFIX = "NO text, NO speech bubbles, NO comic SFX, NO letters, NO watermarks, NO logo, pure clean illustration";
+
+    const STYLE_PROMPTS = {
+      manhwa: "ultra-crisp Korean BL manhwa webtoon digital illustration, delicate clean black lineart, glossy detailed anime eyes, cinematic cel-shading, high-end Korean webtoon art quality, rich atmospheric lighting",
+      anime: "Japanese anime movie still inspired by Makoto Shinkai, vibrant rain reflections, crisp cel-shaded lighting, dramatic volumetric sky, ultra-detailed anime art",
+      watercolor: "delicate dreamy Japanese BL soft watercolor illustration, luminous pastel washes, airy transparent color glow, fine expressive ink outlines",
+      manga: "crisp black-and-white Japanese manga ink lineart, classic screentone shading, dramatic rain speedlines, high-contrast monochrome comic art"
+    };
+
+    const SLOTS = [
+      {
+        id: "kin", isPortrait: true, label: "พอร์เทรต คิน", aspect: "3:4", arClass: "ar-3-4",
+        scenePrompt: `Half-body character portrait of Kin (${KIN_DESC}), standing under evening rain holding a clear umbrella, soft blurred city streetlamp bokeh behind him, looking gently toward viewer.`
+      },
+      {
+        id: "tawan", isPortrait: true, label: "พอร์เทรต ตะวัน", aspect: "3:4", arClass: "ar-3-4",
+        scenePrompt: `Half-body character portrait of Tawan (${TAWAN_DESC}), warm golden-hour sunlight breaking through misty clouds after rain behind him, gentle bright smile looking toward viewer.`
+      },
+      {
+        id: "p1", panelNum: "01", title: "เปิดฉากกลางสายฝน", aspect: "3:4", arClass: "ar-3-4", sfx: "ซ่าาาา!", sfxClass: "sfx-rain anim-vibrate", sfxPos: "-top-7 -left-2 sm:-left-5",
+        dialogue: [{ who: "tawan", text: "ฝนตกหนักอีกแล้ว... ลืมเอาร่มมาด้วยสิเรา", pos: "bottom-6 left-4 right-auto max-w-[235px] tail-br" }],
+        thought: { speaker: "ตะวัน", avatarKey: "tawan", text: "ถ้าต้องวิ่งฝ่าฝนกลับหอตอนนี้ เสื้อคลุมตัวโปรดเปียกโชกแน่เลย..." },
+        soundFx: "whoosh",
+        scenePrompt: `Wide atmospheric vertical shot of a university walkway under heavy evening rain, wet pavement glowing with warm streetlamp reflections. Tawan (${TAWAN_DESC}) stands alone under a small awning looking up worriedly at the dark storm sky.`
+      },
+      {
+        id: "p2", panelNum: "02", title: "การมาถึงของคิน", aspect: "3:4", arClass: "ar-3-4", sfx: "วูบบบ!", sfxClass: "sfx-white", sfxPos: "-top-7 right-0 sm:-right-5 rotate-6",
+        dialogue: [{ who: "kin", text: "...ตะวัน?", pos: "bottom-6 right-4 max-w-[170px] tail-bl" }],
+        thought: { speaker: "คิน", avatarKey: "kin", text: "เห็นยืนกอดกระเป๋าอยู่ตรงทางเชื่อมตั้งแต่ห้า นาทีที่แล้ว... ทำไมไม่ยอมโทรเรียกเลยนะ" },
+        soundFx: "whoosh",
+        scenePrompt: `Dramatic low-angle half-body shot of Kin (${KIN_DESC}) approaching through falling heavy rain holding a clear transparent umbrella, damp dark hair slightly over piercing obsidian eyes, backlit streetlamp halo, frozen glistening raindrops.`
+      },
+      {
+        id: "p3", panelNum: "03", title: "กางร่มให้กัน", aspect: "4:3", arClass: "ar-4-3", sfx: "ฟุ่บ!", sfxClass: "sfx-white", sfxPos: "-top-8 -left-2 sm:-left-5 -rotate-6",
+        dialogue: [
+          { who: "kin", text: "ยืนตากฝนทำไม เดี๋ยวก็ป่วยหรอก", pos: "top-6 left-4 max-w-[225px] tail-br" },
+          { who: "tawan", text: "เอ๊ะ... คิน! ไหล่นายเปียกหมดแล้วนะ", pos: "bottom-6 right-4 max-w-[230px] tail-tl" }
+        ],
+        thought: { speaker: "ตะวัน", avatarKey: "tawan", text: "กลิ่นฝนผสมน้ำหอมอ่อนๆ ของคิน... ทำไมอยู่ๆ ใจเต้นเร็วขนาดนี้เนี่ย" },
+        soundFx: "pop",
+        scenePrompt: `Medium two-shot frame of Kin (${KIN_DESC}) stepping beside Tawan (${TAWAN_DESC}) and tilting the clear transparent umbrella over Tawan's head while Kin's right shoulder gets slightly wet from rain. Tawan looks up startled with wide bright amber eyes.`
+      },
+      {
+        id: "p4", panelNum: "04", title: "สบตาระยะประชิด", aspect: "1:1", arClass: "ar-1-1", sfx: "กึก! ... ตึก ตัก!", sfxClass: "sfx-rose anim-heartbeat", sfxPos: "-top-7 left-1/2 -translate-x-1/2",
+        dialogue: [{ who: "kin", text: "ก็ไม่เป็นไรนี่... ถ้านายไม่เปียกก็พอแล้ว", pos: "bottom-6 left-1/2 -translate-x-1/2 max-w-[265px] tail-tl text-center" }],
+        thought: { speaker: "คิน", avatarKey: "kin", text: "ใกล้เกินไปแล้ว... อย่าเพิ่งมองด้วยสายตาแบบนั้นสิตะวัน เดี๋ยวฉันเผลอยิ้มออกมา" },
+        soundFx: "heartbeat",
+        scenePrompt: `Intimate square close-up of Kin (${KIN_DESC}) and Tawan (${TAWAN_DESC}) standing very close together beneath a rain-speckled clear umbrella canopy. Soft blush on Tawan's cheeks, gentle faint smile on Kin's lips, sparkling raindrop bokeh lights.`
+      },
+      {
+        id: "p5", panelNum: "05", title: "คว้าข้อมือไว้", aspect: "4:3", arClass: "ar-4-3", sfx: "หมับ!", sfxClass: "sfx-amber", sfxPos: "-top-8 right-2 sm:-right-4 rotate-6",
+        dialogue: [
+          { who: "kin", text: "ระวัง! แอ่งน้ำข้างหน้า", pos: "top-6 left-4 max-w-[205px] tail-br" },
+          { who: "tawan", text: "หวา— ขอบใจนะคิน", pos: "bottom-6 right-4 max-w-[195px] tail-tl" }
+        ],
+        thought: { speaker: "ตะวัน", avatarKey: "tawan", text: "มือคินอุ่นกว่าที่คิดไว้อีก... แถมจับไว้แน่นจนไม่อยากให้ปล่อยเลย" },
+        soundFx: "pop",
+        scenePrompt: `Dynamic close-up shot focusing on Kin's hand gently grabbing Tawan's wrist over his cozy cream knit cardigan sleeve to pull him away from a splashing puddle on the wet curb. Rainwater droplets sharply frozen in mid-air with evening reflections.`
+      },
+      {
+        id: "p6", panelNum: "06", title: "เดินเคียงข้างกัน", aspect: "4:3", arClass: "ar-4-3", sfx: "ซ่า...", sfxClass: "sfx-rain", sfxPos: "-top-6 -left-1 sm:-left-4 -rotate-3",
+        dialogue: [{ who: "tawan", text: "แปลกดีเนอะ... ปกติเดินคนเดียวจะรู้สึกเหงา แต่พอเดินกับคิน กลับไม่หนาวเลย", pos: "bottom-5 left-4 right-4 sm:right-auto sm:max-w-[330px] tail-tr" }],
+        thought: { speaker: "คิน", avatarKey: "kin", text: "งั้นฉันก็คงอยากให้ฝนตกนานขึ้นอีกสักหน่อยแล้วล่ะ" },
+        soundFx: "sparkle",
+        scenePrompt: `Side over-shoulder medium shot of Kin (${KIN_DESC}) and Tawan (${TAWAN_DESC}) walking closely side by side beneath the single clear umbrella along a wet tree-lined university walkway as storm clouds begin parting with faint golden sunset light reflecting on puddles.`
+      },
+      {
+        id: "p7", panelNum: "07", title: "รอยยิ้มแสงตะวัน", aspect: "3:4", arClass: "ar-3-4", sfx: "วิ้งงง!", sfxClass: "sfx-gold", sfxPos: "-top-7 right-2 sm:-right-5 rotate-12",
+        dialogue: [{ who: "tawan", text: "ขอบคุณมากนะคิน! วันหลังเดี๋ยวเราเลี้ยงโกโก้ร้อนตอบแทน", pos: "bottom-6 left-4 right-4 sm:left-auto sm:max-w-[270px] tail-tr" }],
+        thought: { speaker: "ตะวัน", avatarKey: "tawan", text: "อยากเห็นคินยิ้มแบบนี้บ่อยๆ จังเลย" },
+        soundFx: "sparkle",
+        scenePrompt: `Radiant waist-up portrait shot of Tawan (${TAWAN_DESC}) laughing warmly looking slightly upward toward Kin, as bright golden sunset sunlight breaks behind the rain clouds creating sparkling bokeh halos around his fluffy chestnut-brown hair.`
+      },
+      {
+        id: "p8", panelNum: "08", title: "ฟ้าหลังฝน", aspect: "16:9", arClass: "ar-16-9", sfx: "ฟู่ววว...", sfxClass: "sfx-white", sfxPos: "-top-6 left-6",
+        dialogue: [{ who: "kin", text: "...งั้นก็ขอเป็นโกโก้แก้วเดิม ข้าง ๆ นายทุกวันฝนตกเลยแล้วกัน", pos: "bottom-5 right-4 max-w-[310px] tail-tl" }],
+        thought: { speaker: "คิน & ตะวัน", avatarKey: "kin", text: "บางทีสายฝนที่ตกลงมาแบบไม่ทันตั้งตัว... อาจจะเป็นจุดเริ่มต้นที่ดีที่สุดของพวกเราก็ได้" },
+        soundFx: "sparkle",
+        scenePrompt: `Cinematic wide 16:9 golden-hour finale of Kin (${KIN_DESC}) and Tawan (${TAWAN_DESC}) standing close side by side beneath the clear umbrella gazing toward a misty golden rainbow sky after the rain stops, warm glowing BL friendship-to-something-more atmosphere.`
+      }
+    ];
+
+    // ---------- 2. STATE & INDEXEDDB CACHE ----------
+    let currentStyle = localStorage.getItem("kin_tawan_style") || "manhwa";
+    let imageCache = {}; // memory cache: `${style}:${slotId}` -> dataUrl
+    let slotStatus = {}; // 'idle' | 'loading' | 'done' | 'error'
+    let pendingUploadSlot = null;
+    let pendingPromptSlot = null;
+
+    const DB_NAME = "KinTawanManhwaDB";
+    const STORE_NAME = "images";
+    let dbPromise = null;
+
+    function getDB() {
+      if (!dbPromise) {
+        dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      return dbPromise;
+    }
+
+    async function dbGet(key) {
+      try {
+        const db = await getDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch { return null; }
+    }
+
+    async function dbSet(key, val) {
+      try {
+        const db = await getDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch { return false; }
+    }
+
+    async function dbDelete(key) {
+      try {
+        const db = await getDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(key);
+      } catch {}
+    }
+
+    async function dbKeys() {
+      try {
+        const db = await getDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAllKeys();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch { return []; }
+    }
+
+    function cacheKey(slotId, style = currentStyle) {
+      return `${style}:${slotId}`;
+    }
+
+    // ---------- 3. BUILD PROMPT ----------
+    function buildFullPrompt(slot, style = currentStyle) {
+      return `${STYLE_PROMPTS[style]}. ${slot.scenePrompt} ${CLEAN_SUFFIX}`;
+    }
+
+    // ---------- 4. GEMINI / IMAGEN IMAGE GENERATION ENGINE ----------
+    async function fetchWithBackoff(url, options, retries = 2) {
+      let delay = 900;
+      for (let i = 0; i <= retries; i++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+          if (res.status === 429 || res.status >= 500) {
+            if (i < retries) {
+              await new Promise(r => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+          }
+          return res;
+        } catch (err) {
+          if (i === retries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function generateImage(prompt, aspectRatio = "3:4") {
+      // Attempt 1: Imagen 3.0 endpoint
+      try {
+        const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+        const res = await fetchWithBackoff(imagenUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            instances: [{ prompt }],
+            parameters: { sampleCount: 1, aspectRatio }
+          })
+        }, 1);
+        if (res && res.ok) {
+          const data = await res.json();
+          const pred = data?.predictions?.[0];
+          const b64 = pred?.bytesBase64Encoded;
+          if (b64) {
+            const mime = pred?.mimeType || "image/png";
+            return `data:${mime};base64,${b64}`;
+          }
+        }
+      } catch (_) {}
+
+      // Attempt 2: Gemini 2.5 Flash Image Preview fallback
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+      const res2 = await fetchWithBackoff(geminiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ["IMAGE"] }
+        })
+      }, 2);
+      if (!res2 || !res2.ok) {
+        throw new Error(`HTTP ${res2 ? res2.status : 'NET_ERR'}`);
+      }
+      const data2 = await res2.json();
+      const parts = data2?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => p.inlineData?.data);
+      if (!imgPart) throw new Error("NO_IMAGE_DATA");
+      const mime = imgPart.inlineData.mimeType || "image/png";
+      return `data:${mime};base64,${imgPart.inlineData.data}`;
+    }
+
+    // ---------- 5. RENDER PANEL HTML ----------
+    function renderAllPanelsDOM() {
+      const container = document.getElementById("panelsContainer");
+      const storyPanels = SLOTS.filter(s => !s.isPortrait);
+      container.innerHTML = storyPanels.map((p, idx) => `
+        <section id="panel-stage-${p.id}" class="webtoon-stage" data-sfx="${p.soundFx || ''}"
+                 ondragover="onDragOver(event, 'panel-stage-${p.id}')" ondragleave="onDragLeave(event, 'panel-stage-${p.id}')" ondrop="onDropFile(event, '${p.id}', 'panel-stage-${p.id}')">
+          <!-- Panel Header Meta -->
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#1C2331] text-[#FFE0A8] font-display text-xs font-bold">${p.panelNum}</span>
+              <span class="font-display font-bold text-sm sm:text-base">${p.title}</span>
+            </div>
+            <button onclick="openThoughtModal('${p.id}')" class="thought-pill ${idx % 2 === 0 ? 'tawan' : ''}">
+              <span>💭</span>
+              <span class="hidden sm:inline">${p.thought.speaker}คิดอะไรอยู่?</span>
+              <span class="sm:hidden">ความในใจ</span>
+            </button>
+          </div>
+
+          <!-- Pop-Up Manga Panel Frame -->
+          <div class="webtoon-panel rounded-[1.35rem] relative">
+            <!-- Clipped Media Slot -->
+            <div id="slot-box-${p.id}" class="panel-media-clip ${p.arClass}"></div>
+
+            <!-- Breakout Comic SFX Typography -->
+            <div class="pop-el from-zoom d-2 absolute ${p.sfxPos} z-30 pointer-events-none" data-parallax="0.12">
+              <div class="sfx-word ${p.sfxClass} text-4xl sm:text-6xl">${p.sfx}</div>
+            </div>
+
+            <!-- Breakout Dialogue Bubbles -->
+            ${p.dialogue.map((d, di) => `
+              <div class="pop-el ${di % 2 === 0 ? 'from-left' : 'from-right'} d-${di + 3} absolute ${d.pos} z-30" data-parallax="-0.06">
+                <div class="speech-bubble ${d.who === 'kin' ? 'kin-tone' : 'tawan-tone'} ${d.pos.includes('tail-') ? '' : ''}">
+                  ${d.text}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      setupScrollObserver();
+    }
+
+    function renderSlotContent(slotId) {
+      const box = document.getElementById(`slot-box-${slotId}`);
+      if (!box) return;
+      const slot = SLOTS.find(s => s.id === slotId);
+      const key = cacheKey(slotId);
+      const imgUrl = imageCache[key];
+      const status = slotStatus[key] || "idle";
+
+      // Corner action toolbar
+      const actionsHtml = `
+        <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 opacity-95 sm:opacity-0 sm:hover:opacity-100 group-hover:opacity-100 transition-opacity">
+          <button onclick="event.stopPropagation(); openPromptModal('${slotId}')" title="วาดใหม่ / แก้ Prompt"
+                  class="px-2 py-1 rounded-lg bg-black/70 hover:bg-black text-white font-display text-[11px] font-semibold backdrop-blur-sm cursor-pointer">↺ วาดใหม่</button>
+          <button onclick="event.stopPropagation(); triggerUpload('${slotId}')" title="อัปโหลดรูปจากเครื่อง"
+                  class="px-2 py-1 rounded-lg bg-[#E07A2B]/95 hover:bg-[#E07A2B] text-white font-display text-[11px] font-semibold backdrop-blur-sm cursor-pointer">📤 อัปโหลด</button>
+        </div>
+      `;
+
+      if (imgUrl) {
+        box.classList.add("group", "cursor-zoom-in");
+        box.onclick = () => openLightbox(imgUrl, slot.title || slot.label);
+        box.innerHTML = `
+          <img src="${imgUrl}" alt="${slot.title || slot.label}" class="panel-img" />
+          ${actionsHtml}
+        `;
+      } else if (status === "error") {
+        box.classList.remove("group", "cursor-zoom-in");
+        box.onclick = null;
+        box.innerHTML = `
+          <div class="storyboard-shimmer w-full h-full flex flex-col items-center justify-center p-5 text-center gap-3">
+            <div class="px-3 py-1 rounded-full bg-red-600/90 text-white font-display text-xs font-bold">วาดภาพอัตโนมัติไม่สำเร็จชั่วคราว</div>
+            <p class="font-cute text-xs sm:text-sm max-w-[260px]">${slot.title || slot.label} — กดลองวาดใหม่หรืออัปโหลดรูปที่คุณชอบมาใส่แทนได้เลยค่ะ</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="enqueueSlot('${slotId}', true)" class="px-3.5 py-1.5 rounded-xl bg-[#1C2331] text-white font-display text-xs font-bold cursor-pointer">↺ ลองวาดใหม่</button>
+              <button onclick="triggerUpload('${slotId}')" class="px-3.5 py-1.5 rounded-xl bg-[#E07A2B] text-white font-display text-xs font-bold cursor-pointer">📤 อัปโหลดรูปเอง</button>
+            </div>
+          </div>
+        `;
+      } else {
+        box.classList.remove("group", "cursor-zoom-in");
+        box.onclick = null;
+        box.innerHTML = `
+          <div class="storyboard-shimmer w-full h-full flex flex-col items-center justify-center p-5 text-center gap-3">
+            <div class="w-9 h-9 rounded-full border-4 border-[var(--border-strong)]/20 border-t-[#E07A2B] animate-spin"></div>
+            <div class="font-display font-bold text-xs sm:text-sm">กำลังวาดภาพ ${slot.title || slot.label}...</div>
+            <p class="font-cute text-[11px] text-[var(--ink-muted)] max-w-[240px]">สไตล์ ${document.querySelector(`#styleSelect option[value="${currentStyle}"]`)?.textContent || "มังฮวาเกาหลี"}</p>
+            <button onclick="triggerUpload('${slotId}')" class="mt-1 px-3 py-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/80 font-cute text-[11px] font-medium hover:bg-[var(--bg-surface)] cursor-pointer">
+              📤 หรืออัปโหลดรูปเองเลย
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // ---------- 6. GENERATION QUEUE (MAX CONCURRENCY = 2) ----------
+    let queue = [];
+    let activeWorkers = 0;
+    const MAX_CONCURRENCY = 2;
+
+    function updateQueueHUD() {
+      const doneCount = SLOTS.filter(s => !!imageCache[cacheKey(s.id)]).length;
+      const el = document.getElementById("queueStatus");
+      if (doneCount >= SLOTS.length) {
+        el.textContent = `วาดภาพครบแล้ว ${doneCount}/${SLOTS.length} ✓`;
+      } else if (activeWorkers > 0 || queue.length > 0) {
+        el.textContent = `กำลังวาดภาพมังฮวา ${doneCount}/${SLOTS.length}...`;
+      } else {
+        el.textContent = `พร้อมอ่าน • มีภาพแล้ว ${doneCount}/${SLOTS.length}`;
+      }
+    }
+
+    function enqueueSlot(slotId, force = false, customPrompt = null) {
+      const key = cacheKey(slotId);
+      if (!force && (imageCache[key] || slotStatus[key] === "loading")) return;
+      if (force) delete imageCache[key];
+      slotStatus[key] = "loading";
+      renderSlotContent(slotId);
+      queue.push({ slotId, style: currentStyle, customPrompt });
+      processQueue();
+      updateQueueHUD();
+    }
+
+    async function processQueue() {
+      while (activeWorkers < MAX_CONCURRENCY && queue.length > 0) {
+        const job = queue.shift();
+        activeWorkers++;
+        (async () => {
+          const slot = SLOTS.find(s => s.id === job.slotId);
+          const key = cacheKey(job.slotId, job.style);
+          try {
+            const prompt = job.customPrompt || buildFullPrompt(slot, job.style);
+            const dataUrl = await generateImage(prompt, slot.aspect);
+            imageCache[key] = dataUrl;
+            await dbSet(key, dataUrl);
+            slotStatus[key] = "done";
+          } catch (e) {
+            slotStatus[key] = "error";
+          } finally {
+            activeWorkers--;
+            if (job.style === currentStyle) renderSlotContent(job.slotId);
+            updateQueueHUD();
+            processQueue();
+          }
+        })();
+      }
+    }
+
+    async function hydrateStyleAndStart() {
+      document.getElementById("styleSelect").value = currentStyle;
+      for (const s of SLOTS) {
+        const key = cacheKey(s.id);
+        const cached = await dbGet(key);
+        if (cached) {
+          imageCache[key] = cached;
+          slotStatus[key] = "done";
+        } else {
+          slotStatus[key] = "idle";
+        }
+        renderSlotContent(s.id);
+      }
+      updateQueueHUD();
+      // Auto-queue portraits + P1 + P2 first, then remaining
+      SLOTS.forEach(s => {
+        if (!imageCache[cacheKey(s.id)]) enqueueSlot(s.id);
+      });
+    }
+
+    function changeArtStyle(newStyle) {
+      currentStyle = newStyle;
+      localStorage.setItem("kin_tawan_style", newStyle);
+      queue = [];
+      hydrateStyleAndStart();
+      playSfx("pop");
+    }
+
+    function regenerateAllPanels() {
+      queue = [];
+      SLOTS.forEach(s => enqueueSlot(s.id, true));
+      playSfx("sparkle");
+    }
+
+    // ---------- 7. IMAGE UPLOAD (BUTTON & DRAG-AND-DROP) ----------
+    function triggerUpload(slotId) {
+      pendingUploadSlot = slotId;
+      document.getElementById("globalFileInput").click();
+    }
+
+    function saveUploadedFile(slotId, file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        const key = cacheKey(slotId);
+        imageCache[key] = dataUrl;
+        slotStatus[key] = "done";
+        await dbSet(key, dataUrl);
+        renderSlotContent(slotId);
+        updateQueueHUD();
+        playSfx("sparkle");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleGlobalUpload(event) {
+      const file = event.target.files?.[0];
+      if (file && pendingUploadSlot) saveUploadedFile(pendingUploadSlot, file);
+      event.target.value = "";
+    }
+
+    function onDragOver(e, elId) {
+      e.preventDefault();
+      document.getElementById(elId)?.classList.add("drag-over");
+    }
+    function onDragLeave(e, elId) {
+      document.getElementById(elId)?.classList.remove("drag-over");
+    }
+    function onDropFile(e, slotId, elId) {
+      e.preventDefault();
+      document.getElementById(elId)?.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) saveUploadedFile(slotId, file);
+    }
+
+    // ---------- 8. MODALS (THOUGHT, LIGHTBOX, PROMPT, CACHE) ----------
+    function openThoughtModal(panelId) {
+      const p = SLOTS.find(s => s.id === panelId);
+      if (!p?.thought) return;
+      document.getElementById("tmSpeaker").textContent = p.thought.speaker;
+      document.getElementById("tmText").textContent = `“${p.thought.text}”`;
+      const avatarUrl = imageCache[cacheKey(p.thought.avatarKey)] || "";
+      const av = document.getElementById("tmAvatar");
+      av.src = avatarUrl;
+      av.style.display = avatarUrl ? "block" : "none";
+      const modal = document.getElementById("thoughtModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      playSfx("pop");
+    }
+
+    function openLightbox(url, caption) {
+      document.getElementById("lbImg").src = url;
+      document.getElementById("lbCaption").textContent = caption || "";
+      const modal = document.getElementById("lightboxModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    function openPromptModal(slotId) {
+      pendingPromptSlot = slotId;
+      const slot = SLOTS.find(s => s.id === slotId);
+      document.getElementById("pmTitle").textContent = `ปรับ Prompt: ${slot.title || slot.label}`;
+      document.getElementById("pmTextarea").value = buildFullPrompt(slot);
+      const modal = document.getElementById("promptModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    function confirmRegeneratePrompt() {
+      if (!pendingPromptSlot) return;
+      const txt = document.getElementById("pmTextarea").value.trim();
+      enqueueSlot(pendingPromptSlot, true, txt || null);
+      closeModal("promptModal");
+    }
+
+    async function openCacheModal() {
+      const keys = await dbKeys();
+      document.getElementById("cacheStats").textContent = `บันทึกภาพไว้ในเครื่องทั้งหมด ${keys.length} ภาพ`;
+      const modal = document.getElementById("cacheModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    async function clearCurrentStyleCache() {
+      for (const s of SLOTS) {
+        const key = cacheKey(s.id);
+        delete imageCache[key];
+        await dbDelete(key);
+        slotStatus[key] = "idle";
+        renderSlotContent(s.id);
+      }
+      closeModal("cacheModal");
+      updateQueueHUD();
+    }
+
+    async function clearAllCache() {
+      const keys = await dbKeys();
+      for (const k of keys) await dbDelete(k);
+      imageCache = {};
+      SLOTS.forEach(s => { slotStatus[cacheKey(s.id)] = "idle"; renderSlotContent(s.id); });
+      closeModal("cacheModal");
+      updateQueueHUD();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden"); m.classList.remove("flex");
+    }
+
+    // ---------- 9. SCROLL OBSERVER & PARALLAX ----------
+    const playedSfx = new Set();
+    function setupScrollObserver() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            el.classList.add("is-visible");
+            const sfx = el.getAttribute("data-sfx");
+            if (sfx && !playedSfx.has(el.id)) {
+              playedSfx.add(el.id);
+              playSfx(sfx);
+            }
+          }
+        });
+      }, { threshold: 0.18 });
+      document.querySelectorAll(".webtoon-stage").forEach(s => obs.observe(s));
+    }
+
+    let scrollPct = 0;
+    function onScrollFrame() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollPct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      document.getElementById("progressBar").style.width = `${(scrollPct * 100).toFixed(1)}%`;
+
+      document.querySelectorAll("[data-parallax]").forEach(el => {
+        const rect = el.parentElement.getBoundingClientRect();
+        const delta = rect.top + rect.height / 2 - window.innerHeight / 2;
+        const speed = parseFloat(el.getAttribute("data-parallax")) || 0;
+        const y = Math.max(-22, Math.min(22, delta * speed));
+        if (el.closest(".is-visible")) {
+          el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+        }
+      });
+    }
+    window.addEventListener("scroll", () => requestAnimationFrame(onScrollFrame), { passive: true });
+
+    // ---------- 10. ATMOSPHERIC CANVAS (RAIN -> GOLDEN BOKEH) ----------
+    const canvas = document.getElementById("atmosphereCanvas");
+    const ctx = canvas.getContext("2d");
+    let drops = [];
+    let bokeh = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drops = Array.from({ length: 46 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: 18 + Math.random() * 26,
+        spd: 11 + Math.random() * 8
+      }));
+      bokeh = Array.from({ length: 18 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 8 + Math.random() * 26,
+        vy: -0.35 - Math.random() * 0.55,
+        a: 0.12 + Math.random() * 0.25
+      }));
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawAtmosphere() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const rainAlpha = Math.max(0, 1 - scrollPct * 1.45) * 0.45;
+      const sunAlpha = Math.max(0, (scrollPct - 0.3) * 1.45) * 0.65;
+
+      if (rainAlpha > 0.02) {
+        ctx.strokeStyle = `rgba(175, 210, 245, ${rainAlpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        drops.forEach(d => {
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.len * 0.24, d.y + d.len);
+          d.x -= d.spd * 0.24;
+          d.y += d.spd;
+          if (d.y > canvas.height + 30) { d.y = -30; d.x = Math.random() * (canvas.width + 100); }
+        });
+        ctx.stroke();
+      }
+
+      if (sunAlpha > 0.02) {
+        bokeh.forEach(b => {
+          ctx.fillStyle = `rgba(255, 214, 130, ${b.a * sunAlpha})`;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          b.y += b.vy;
+          if (b.y < -40) { b.y = canvas.height + 40; b.x = Math.random() * canvas.width; }
+        });
+      }
+      requestAnimationFrame(drawAtmosphere);
+    }
+
+    // ---------- 11. WEB AUDIO API SFX ----------
+    let audioCtx = null;
+    let audioOn = false;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function playSfx(type) {
+      if (!audioOn) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      if (type === "pop") {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.setValueAtTime(380, now); o.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+        g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.15);
+      } else if (type === "heartbeat") {
+        [0, 0.22].forEach(off => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.frequency.setValueAtTime(88, now + off); o.frequency.exponentialRampToValueAtTime(42, now + off + 0.16);
+          g.gain.setValueAtTime(0.18, now + off); g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.19);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now + off); o.stop(now + off + 0.2);
+        });
+      } else if (type === "sparkle") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(f, now + i * 0.05);
+          g.gain.setValueAtTime(0.06, now + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.24);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.25);
+        });
+      } else if (type === "whoosh") {
+        const len = audioCtx.sampleRate * 0.22, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const n = audioCtx.createBufferSource(); n.buffer = buf;
+        const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(320, now); f.frequency.exponentialRampToValueAtTime(1400, now + 0.2);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        n.connect(f); f.connect(g); g.connect(audioCtx.destination); n.start(now);
+      }
+    }
+    function toggleAudio() {
+      audioOn = !audioOn;
+      document.getElementById("soundIcon").textContent = audioOn ? "🔊" : "🔇";
+      if (audioOn) { ensureAudio(); playSfx("sparkle"); }
+    }
+
+    // ---------- 12. THEME, AUTO-SCROLL, REACTIONS & COMMENTS ----------
+    function toggleTheme() {
+      const html = document.documentElement;
+      const dark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", dark ? "light" : "dark");
+      document.getElementById("themeIcon").textContent = dark ? "🌙" : "☀️";
+      playSfx("pop");
+    }
+
+    let autoRun = false;
+    function autoStep() {
+      if (!autoRun) return;
+      const spd = parseFloat(document.getElementById("speedSlider").value) || 1.2;
+      window.scrollBy(0, spd);
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+        toggleAutoScroll(false); return;
+      }
+      requestAnimationFrame(autoStep);
+    }
+    function toggleAutoScroll(force) {
+      autoRun = typeof force === "boolean" ? force : !autoRun;
+      document.getElementById("autoIcon").textContent = autoRun ? "⏸" : "▶";
+      document.getElementById("speedSlider").classList.toggle("hidden", !autoRun);
+      if (autoRun) autoStep();
+    }
+
+    const REACT_KEY = "kt_manhwa_reacts";
+    const reacts = JSON.parse(localStorage.getItem(REACT_KEY) || '{"shy":42,"soft":38,"cute":51,"scream":29,"fin":44}');
+    function renderReacts() {
+      Object.keys(reacts).forEach(k => {
+        const el = document.getElementById(`rc-${k}`);
+        if (el) el.textContent = reacts[k];
+      });
+    }
+    function shootReaction(key, emoji) {
+      reacts[key] = (reacts[key] || 0) + 1;
+      localStorage.setItem(REACT_KEY, JSON.stringify(reacts));
+      renderReacts();
+      playSfx("sparkle");
+      const layer = document.getElementById("stickerLayer");
+      for (let i = 0; i < 12; i++) {
+        const s = document.createElement("div");
+        s.textContent = emoji;
+        s.style.cssText = `position:fixed;bottom:48px;left:${12 + Math.random() * 76}%;font-size:${22 + Math.random() * 18}px;animation:stickerFly ${1.1 + Math.random() * 0.7}s ease-out forwards;animation-delay:${Math.random() * 0.25}s;`;
+        layer.appendChild(s);
+        setTimeout(() => s.remove(), 2200);
+      }
+    }
+
+    const CMT_KEY = "kt_manhwa_comments";
+    const comments = JSON.parse(localStorage.getItem(CMT_KEY) || "null") || [
+      { name: "คุณสายฝน", msg: "ภาพสไตล์มังฮวาเกาหลีคมกริบมากกก คินหล่อละมุนจนใจละลาย!", time: "เมื่อสักครู่" },
+      { name: "ทีมตะวัน", msg: "ช่องที่ 4 สบตาระยะประชิดคือเขินไม่ไหวแล้ว รอตอนที่ 2 เลยค่ะ", time: "5 นาทีที่แล้ว" }
+    ];
+    function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function renderComments() {
+      document.getElementById("commentCount").textContent = comments.length;
+      document.getElementById("commentList").innerHTML = comments.slice().reverse().map(c => `
+        <div class="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3">
+          <div class="flex justify-between text-xs font-display"><span class="font-bold text-[#E07A2B]">${escapeHtml(c.name)}</span><span class="text-[var(--ink-muted)]">${escapeHtml(c.time)}</span></div>
+          <p class="text-sm font-body mt-1">${escapeHtml(c.msg)}</p>
+        </div>
+      `).join("");
+    }
+    function submitComment(e) {
+      e.preventDefault();
+      const name = document.getElementById("commentName").value.trim() || "นักอ่านใจฟู";
+      const msg = document.getElementById("commentMsg").value.trim();
+      if (!msg) return;
+      comments.push({ name, msg, time: "เมื่อสักครู่" });
+      localStorage.setItem(CMT_KEY, JSON.stringify(comments));
+      document.getElementById("commentMsg").value = "";
+      renderComments();
+      playSfx("pop");
+    }
+
+    // ---------- 13. BOOT ----------
+    window.addEventListener("load", () => {
+      renderAllPanelsDOM();
+      renderReacts();
+      renderComments();
+      drawAtmosphere();
+      hydrateStyleAndStart();
+    });
+  </script>
+</body>
+</html>
